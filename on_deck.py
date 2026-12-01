@@ -1,3 +1,34 @@
+class OnDeck:
+    def __init__(self):
+        self.heap = []
+
+    def is_deck_empty(self):
+        """
+        Returns true if the deck is empty.
+        """
+        return not self.heap
+
+    def add_to_deck(self, track):
+        """
+        Appends selected track to deck.
+        The track is then percolated up until its priority is lower than its parent.
+        """
+        self.heap.append(track)
+
+    def percolate_up(self):
+        """
+        Swaps the recently added track with its parent until its less than its parent.
+        """
+        track_index = len(self.heap) - 1
+        track_parent_index = (track_index - 1) // 2
+
+        while track_index != 0 and has_higher_priority(self.heap[track_index], self.heap[track_parent_index]):
+            self.heap[track_parent_index], self.heap[track_index] = self.heap[track_index], self.heap[track_parent_index]
+
+            track_index = track_parent_index
+            track_parent_index = (track_index - 1) // 2
+
+
 def has_higher_priority(track1, track2):
     """
     Helps the max heap priority queue find if track1 has higher priority than track2 based on their play counts.
