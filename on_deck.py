@@ -2,7 +2,7 @@ class OnDeck:
     def __init__(self):
         self.heap = []
 
-    def is_deck_empty(self):
+    def is_empty(self):
         """
         Returns true if the deck is empty.
         """
@@ -14,6 +14,7 @@ class OnDeck:
         The track is then percolated up until its priority is lower than its parent.
         """
         self.heap.append(track)
+        self.percolate_up()
 
     def percolate_up(self):
         """
