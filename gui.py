@@ -17,7 +17,7 @@ class DMPlayerApp(tk.Tk):
         super().__init__()
 
         self.title("DMPlayer")
-        self.geometry("800x600")
+        self.geometry("300x400")
 
         self.user_library = Library()
         self.user_deck = OnDeck()
