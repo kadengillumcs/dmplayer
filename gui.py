@@ -131,13 +131,21 @@ class DMPlayerApp(tk.Tk):
         """
         Navigate to the previous track in the playback history.
         """
-        pass
+        prev_track = self.user_track_history.prev_track()
+        if prev_track is None:
+            return
+
+        self.now_playing_label.config(text=f"Now Playing: {prev_track.title}")
 
     def audio_forward(self):
         """
         Navigate to the next track in the playback history.
         """
-        pass
+        next_track = self.user_track_history.next_track()
+        if next_track is None:
+            return
+
+        self.now_playing_label.config(text=f"Now Playing: {next_track.title}")
 
     def add_to_deck(self):
         """
