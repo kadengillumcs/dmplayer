@@ -1,5 +1,10 @@
 import tkinter as tk
 
+from history import TrackHistory
+from library import Library
+from on_deck import OnDeck
+from track import Track
+
 
 class DMPlayerApp(tk.Tk):
     """
@@ -102,6 +107,7 @@ class DMPlayerApp(tk.Tk):
         """
         OnDeckWindow(self)
 
+### WINDOW TO ADD A TRACK TO THE DECK ###
 class AddTrackWindow(tk.Toplevel):
     """
     A window for adding a new track to the library.
@@ -115,6 +121,7 @@ class AddTrackWindow(tk.Toplevel):
         self.title("Add Track")
         self.geometry("400x200")
 
+### WINDOW TO DISPLAY TRACKS ON DECK###
 class OnDeckWindow(tk.Toplevel):
     """
     A window for displaying the tracks currently on deck for playback.
