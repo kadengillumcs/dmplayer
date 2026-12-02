@@ -12,14 +12,34 @@ class DMPlayerApp(tk.Tk):
     """
     def __init__(self):
         """
-        Initialize GUI window
+        Initialize GUI window with the library, deck, and track history.
         """
         super().__init__()
 
         self.title("DMPlayer")
         self.geometry("800x600")
 
+        self.user_library = Library()
+        self.user_deck = OnDeck()
+        self.user_track_history = TrackHistory()
+
+        self.load_sample_tracks()
+
         self.create_widgets()
+
+    def load_sample_tracks(self):
+        """
+        Populates a library with sample tracks.
+        """
+        cobra = Track("Geese", "Cobra", 181, track_id=1, play_count=25)
+        selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
+        pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
+        jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=4, play_count=48)
+
+        self.user_library.add_track(cobra)
+        self.user_library.add_track(selfless)
+        self.user_library.add_track(pardon_me)
+        self.user_library.add_track(jackie_down_the_line)
 
     def create_widgets(self):
         """
@@ -63,7 +83,15 @@ class DMPlayerApp(tk.Tk):
 
         # Library frame for displaying the list of tracks in the library.
         self.library_frame = tk.Frame(self, bg="#619682")
+        self.library_listbox = tk.Listbox(self.library_frame)
         self.library_frame.pack(fill="both", expand=True)
+        self.library_listbox.pack(fill="both", expand=True)
+
+        self.inserted_tracks = [] # keep track of track so indexes can easily be found
+
+        for track in self.user_library.get_all_tracks():
+            self.library_listbox.insert(tk.END, f"{track.title} - {track.artist}")
+            self.inserted_tracks.append(track)
 
     def remove_track(self):
         """
