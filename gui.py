@@ -78,6 +78,9 @@ class DMPlayerApp(tk.Tk):
         add_to_deck_btn = tk.Button(self.bottom_nav, text="Add To Deck", command=self.add_to_deck)
         add_to_deck_btn.pack(side="left", padx=5, pady=5)
 
+        play_next_btn = tk.Button(self.bottom_nav, text="Play Next", command=self.play_next)
+        play_next_btn.pack(side="right", padx=5, pady=5)
+
         on_deck_btn = tk.Button(self.bottom_nav, text="On Deck", command=self.show_on_deck)
         on_deck_btn.pack(side="right", padx=5, pady=5)
 
@@ -92,6 +95,19 @@ class DMPlayerApp(tk.Tk):
         for track in self.user_library.get_all_tracks():
             self.library_listbox.insert(tk.END, f"{track.title} - {track.artist}")
             self.inserted_tracks.append(track)
+
+    def play_next(self):
+        """
+        Update the now playing label to None if the deck is empty
+        or the highest priority track and logs that to the track history.
+        """
+        track = self.user_deck.play_next()
+        if track is None:
+            self.now_playing_label.config(text="Deck is empty.")
+            return
+        
+        self.user_track_history.add_current_track(track)
+        self.now_playing_label.config(text=f"Now Playing: {track.title}")
 
     def remove_track(self):
         """
@@ -127,7 +143,12 @@ class DMPlayerApp(tk.Tk):
         """
         Adds the selected track to the deck for playback.
         """
-        pass
+        track_selection = self.library_listbox.curselection()
+        if not track_selection:
+            return
+
+        track_to_add = self.inserted_tracks[track_selection[0]]
+        self.user_deck.add_to_deck(track_to_add)
 
     def show_on_deck(self):
         """
