@@ -29,6 +29,45 @@ class OnDeck:
             track_index = track_parent_index
             track_parent_index = (track_index - 1) // 2
 
+    def percolate_down(self):
+        """
+        Swaps the root with its child with the highest priority until the heap order is valid.
+        """
+        cur_index = 0
+        left_index = (2 * cur_index) + 1
+        right_index = (2 * cur_index) + 2
+
+        while left_index < len(self.heap):
+            high_priority_index = left_index
+
+            if right_index < len(self.heap) and has_higher_priority(self.heap[right_index], self.heap[high_priority_index]): # Check if right child exists in heap.
+                high_priority_index = right_index
+
+            if has_higher_priority(self.heap[cur_index], self.heap[high_priority_index]):
+                break
+
+            self.heap[cur_index], self.heap[high_priority_index] = self.heap[high_priority_index], self.heap[cur_index]
+            cur_index = high_priority_index
+            left_index = (2 * cur_index) + 1
+            right_index = (2 * cur_index) + 2
+
+    def play_next(self):
+        """
+        Saves the track at the root to play, and pops the track at
+        the end of the list so the heap doesn't have to be rechecked.
+        The root is replaced by the popped track and that track gets percolated down.
+        """
+        if self.is_empty():
+            return None
+
+        track_to_play = self.heap[0]
+        last_track = self.heap.pop()
+        if not self.is_empty():
+            self.heap[0] = last_track
+            self.percolate_down()
+
+        return track_to_play
+
 
 def has_higher_priority(track1, track2):
     """

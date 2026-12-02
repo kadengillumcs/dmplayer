@@ -79,3 +79,68 @@ def test_add_high_priority_tie_to_deck():
     deck.add_to_deck(selfless)
 
     assert deck.heap[0] is selfless
+
+
+def test_percolate_multiple_times():
+    cobra = Track("Geese", "Cobra", 181, track_id=9, play_count=18)
+    selfless = Track("The Strokes", "Selfless", 218, track_id=3, play_count=8)
+    pardon_me = Track("Incubus", "Pardon Me", 221, track_id=8, play_count=10)
+
+    deck = OnDeck()
+
+    deck.add_to_deck(cobra)
+    deck.add_to_deck(selfless)
+    deck.add_to_deck(pardon_me)
+
+    assert deck.heap[0] is cobra
+    assert deck.heap[1] is selfless
+    assert deck.heap[2] is pardon_me
+
+    jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=10, play_count=20)
+
+    deck.add_to_deck(jackie_down_the_line)
+
+    assert deck.heap[0] is jackie_down_the_line
+    assert deck.heap[1] is cobra
+    assert deck.heap[2] is pardon_me
+    assert deck.heap[3] is selfless
+
+
+def test_play_empty_deck():
+    deck = OnDeck()
+
+    playing = deck.play_next()
+
+    assert playing is None
+
+
+def test_play_one_track_on_deck():
+    cobra = Track("Geese", "Cobra", 181, track_id=9, play_count=18)
+
+    deck = OnDeck()
+
+    deck.add_to_deck(cobra)
+    playing = deck.play_next()
+
+    assert playing is cobra
+    assert deck.is_empty() is True
+
+
+def test_play_next_multiple_tracks():
+    cobra = Track("Geese", "Cobra", 181, track_id=9, play_count=18)
+    selfless = Track("The Strokes", "Selfless", 218, track_id=3, play_count=8)
+    pardon_me = Track("Incubus", "Pardon Me", 221, track_id=8, play_count=10)
+    jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=10, play_count=20)
+    
+    deck = OnDeck()
+
+    deck.add_to_deck(cobra)
+    deck.add_to_deck(selfless)
+    deck.add_to_deck(pardon_me)
+    deck.add_to_deck(jackie_down_the_line)
+
+    playing = deck.play_next()
+
+    assert playing is jackie_down_the_line
+    assert deck.heap[0] is cobra
+    assert len(deck.heap) == 3
