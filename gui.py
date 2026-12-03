@@ -219,7 +219,9 @@ class OnDeckWindow(tk.Toplevel):
         self.on_deck_frame.pack(fill="both", expand=True)
         self.on_deck_listbox.pack(fill="both", expand=True)
 
-        for track in self.user_deck.heap:
+        deck_order = merge_sort(self.user_deck.heap, key=lambda track: track.play_count)
+
+        for track in deck_order[::-1]:
             self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
 
 
