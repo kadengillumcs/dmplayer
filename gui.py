@@ -3,6 +3,7 @@ import tkinter as tk
 from history import TrackHistory
 from library import Library
 from on_deck import OnDeck
+from sort_library import merge_sort
 from track import Track
 
 
@@ -12,14 +13,34 @@ class DMPlayerApp(tk.Tk):
     """
     def __init__(self):
         """
-        Initialize GUI window
+        Initialize GUI window with the library, deck, and track history.
         """
         super().__init__()
 
         self.title("DMPlayer")
-        self.geometry("800x600")
+        self.geometry("300x400")
+
+        self.user_library = Library()
+        self.user_deck = OnDeck()
+        self.user_track_history = TrackHistory()
+
+        self.load_sample_tracks()
 
         self.create_widgets()
+
+    def load_sample_tracks(self):
+        """
+        Populates a library with sample tracks.
+        """
+        cobra = Track("Geese", "Cobra", 181, track_id=1, play_count=25)
+        selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
+        pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
+        jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=4, play_count=48)
+
+        self.user_library.add_track(cobra)
+        self.user_library.add_track(selfless)
+        self.user_library.add_track(pardon_me)
+        self.user_library.add_track(jackie_down_the_line)
 
     def create_widgets(self):
         """
@@ -58,12 +79,48 @@ class DMPlayerApp(tk.Tk):
         add_to_deck_btn = tk.Button(self.bottom_nav, text="Add To Deck", command=self.add_to_deck)
         add_to_deck_btn.pack(side="left", padx=5, pady=5)
 
+        play_next_btn = tk.Button(self.bottom_nav, text="Play Next", command=self.play_next)
+        play_next_btn.pack(side="right", padx=5, pady=5)
+
         on_deck_btn = tk.Button(self.bottom_nav, text="On Deck", command=self.show_on_deck)
         on_deck_btn.pack(side="right", padx=5, pady=5)
 
         # Library frame for displaying the list of tracks in the library.
         self.library_frame = tk.Frame(self, bg="#619682")
+        self.library_listbox = tk.Listbox(self.library_frame)
         self.library_frame.pack(fill="both", expand=True)
+        self.library_listbox.pack(fill="both", expand=True)
+
+        self.inserted_tracks = [] # keep track of track so indexes can easily be found
+
+        self.update_library()
+
+    def update_library(self, sorted_library=None):
+        self.library_listbox.delete(0, tk.END)
+        self.inserted_tracks.clear()
+
+        if sorted_library is None:
+            for track in self.user_library.get_all_tracks():
+                self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+                self.inserted_tracks.append(track)
+
+        else:
+            for track in sorted_library:
+                self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+                self.inserted_tracks.append(track)
+
+    def play_next(self):
+        """
+        Update the now playing label to None if the deck is empty
+        or the highest priority track and logs that to the track history.
+        """
+        track = self.user_deck.play_next()
+        if track is None:
+            self.now_playing_label.config(text="Deck is empty.")
+            return
+        
+        self.user_track_history.add_current_track(track)
+        self.now_playing_label.config(text=f"Now Playing: {track.title}")
 
     def remove_track(self):
         """
@@ -81,31 +138,44 @@ class DMPlayerApp(tk.Tk):
         """
         Sorts the tracks in the library.
         """
-        pass
+        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: track.play_count))
 
     def audio_back(self):
         """
         Navigate to the previous track in the playback history.
         """
-        pass
+        prev_track = self.user_track_history.prev_track()
+        if prev_track is None:
+            return
+
+        self.now_playing_label.config(text=f"Now Playing: {prev_track.title}")
 
     def audio_forward(self):
         """
         Navigate to the next track in the playback history.
         """
-        pass
+        next_track = self.user_track_history.next_track()
+        if next_track is None:
+            return
+
+        self.now_playing_label.config(text=f"Now Playing: {next_track.title}")
 
     def add_to_deck(self):
         """
         Adds the selected track to the deck for playback.
         """
-        pass
+        track_selection = self.library_listbox.curselection()
+        if not track_selection:
+            return
+
+        track_to_add = self.inserted_tracks[track_selection[0]]
+        self.user_deck.add_to_deck(track_to_add)
 
     def show_on_deck(self):
         """
         Opens the OnDeckWindow to display the tracks currently on deck for playback.
         """
-        OnDeckWindow(self)
+        OnDeckWindow(self, self.user_deck)
 
 ### WINDOW TO ADD A TRACK TO THE DECK ###
 class AddTrackWindow(tk.Toplevel):
@@ -126,14 +196,39 @@ class OnDeckWindow(tk.Toplevel):
     """
     A window for displaying the tracks currently on deck for playback.
     """
-    def __init__(self, parent):
+    def __init__(self, parent, user_deck):
         """
         Initialize on deck gui window.
         """
         super().__init__(parent)
 
         self.title("On Deck")
-        self.geometry("400x200")
+        self.geometry("275x350")
+
+        self.user_deck = user_deck
+
+        self.create_widgets()
+
+    def create_widgets(self):
+        """
+        Create the OnDeck frame for the application. Populates its listbox with the users
+        deck reversed to match the order the priority queue will play.
+        """
+        self.on_deck_frame = tk.Frame(self, bg="#619682")
+        self.on_deck_listbox = tk.Listbox(self.on_deck_frame)
+        
+        self.on_deck_frame.pack(fill="both", expand=True)
+        self.on_deck_listbox.pack(fill="both", expand=True)
+
+        deck_order = merge_sort(self.user_deck.heap, key=lambda track: track.play_count)
+
+        if not deck_order:
+            self.on_deck_listbox.insert(tk.END, "Deck is empty. Add a track to start listening.")
+            return
+
+        for track in deck_order[::-1]:
+            self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+
 
 if __name__ == "__main__":
     app = DMPlayerApp()
