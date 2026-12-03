@@ -211,7 +211,8 @@ class OnDeckWindow(tk.Toplevel):
 
     def create_widgets(self):
         """
-        Create the OnDeck frame for the application.
+        Create the OnDeck frame for the application. Populates its listbox with the users
+        deck reversed to match the order the priority queue will play.
         """
         self.on_deck_frame = tk.Frame(self, bg="#619682")
         self.on_deck_listbox = tk.Listbox(self.on_deck_frame)
@@ -220,6 +221,10 @@ class OnDeckWindow(tk.Toplevel):
         self.on_deck_listbox.pack(fill="both", expand=True)
 
         deck_order = merge_sort(self.user_deck.heap, key=lambda track: track.play_count)
+
+        if not deck_order:
+            self.on_deck_listbox.insert(tk.END, "Deck is empty. Add a track to start listening.")
+            return
 
         for track in deck_order[::-1]:
             self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
