@@ -3,6 +3,7 @@ import tkinter as tk
 from history import TrackHistory
 from library import Library
 from on_deck import OnDeck
+from sort_library import merge_sort
 from track import Track
 
 
@@ -92,9 +93,21 @@ class DMPlayerApp(tk.Tk):
 
         self.inserted_tracks = [] # keep track of track so indexes can easily be found
 
-        for track in self.user_library.get_all_tracks():
-            self.library_listbox.insert(tk.END, f"{track.title} - {track.artist}")
-            self.inserted_tracks.append(track)
+        self.update_library()
+
+    def update_library(self, sorted_library=None):
+        self.library_listbox.delete(0, tk.END)
+        self.inserted_tracks.clear()
+
+        if sorted_library is None:
+            for track in self.user_library.get_all_tracks():
+                self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+                self.inserted_tracks.append(track)
+
+        else:
+            for track in sorted_library:
+                self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+                self.inserted_tracks.append(track)
 
     def play_next(self):
         """
@@ -125,7 +138,7 @@ class DMPlayerApp(tk.Tk):
         """
         Sorts the tracks in the library.
         """
-        pass
+        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: track.play_count))
 
     def audio_back(self):
         """
@@ -162,7 +175,7 @@ class DMPlayerApp(tk.Tk):
         """
         Opens the OnDeckWindow to display the tracks currently on deck for playback.
         """
-        OnDeckWindow(self)
+        OnDeckWindow(self, self.user_deck)
 
 ### WINDOW TO ADD A TRACK TO THE DECK ###
 class AddTrackWindow(tk.Toplevel):
@@ -183,14 +196,32 @@ class OnDeckWindow(tk.Toplevel):
     """
     A window for displaying the tracks currently on deck for playback.
     """
-    def __init__(self, parent):
+    def __init__(self, parent, user_deck):
         """
         Initialize on deck gui window.
         """
         super().__init__(parent)
 
         self.title("On Deck")
-        self.geometry("400x200")
+        self.geometry("275x350")
+
+        self.user_deck = user_deck
+
+        self.create_widgets()
+
+    def create_widgets(self):
+        """
+        Create the OnDeck frame for the application.
+        """
+        self.on_deck_frame = tk.Frame(self, bg="#619682")
+        self.on_deck_listbox = tk.Listbox(self.on_deck_frame)
+        
+        self.on_deck_frame.pack(fill="both", expand=True)
+        self.on_deck_listbox.pack(fill="both", expand=True)
+
+        for track in self.user_deck.heap:
+            self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+
 
 if __name__ == "__main__":
     app = DMPlayerApp()
