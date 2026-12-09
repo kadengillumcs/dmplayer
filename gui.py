@@ -105,7 +105,7 @@ class DMPlayerApp(tk.Tk):
                 self.inserted_tracks.append(track)
 
         else:
-            for track in sorted_library:
+            for track in sorted_library[::-1]:
                 self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
                 self.inserted_tracks.append(track)
 
