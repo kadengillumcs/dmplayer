@@ -36,11 +36,13 @@ class DMPlayerApp(tk.Tk):
         selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
         pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
         jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=4, play_count=48)
+        test_track = Track("artist", "title", 11, track_id=5, play_count=15)
 
         self.user_library.add_track(cobra)
         self.user_library.add_track(selfless)
         self.user_library.add_track(pardon_me)
         self.user_library.add_track(jackie_down_the_line)
+        self.user_library.add_track(test_track)
 
     def create_widgets(self):
         """
@@ -105,7 +107,7 @@ class DMPlayerApp(tk.Tk):
                 self.inserted_tracks.append(track)
 
         else:
-            for track in sorted_library[::-1]:
+            for track in sorted_library:
                 self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
                 self.inserted_tracks.append(track)
 
@@ -138,7 +140,7 @@ class DMPlayerApp(tk.Tk):
         """
         Sorts the tracks in the library.
         """
-        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: track.play_count))
+        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
 
     def audio_back(self):
         """
@@ -220,13 +222,13 @@ class OnDeckWindow(tk.Toplevel):
         self.on_deck_frame.pack(fill="both", expand=True)
         self.on_deck_listbox.pack(fill="both", expand=True)
 
-        deck_order = merge_sort(self.user_deck.heap, key=lambda track: track.play_count)
+        deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
 
         if not deck_order:
             self.on_deck_listbox.insert(tk.END, "Deck is empty. Add a track to start listening.")
             return
 
-        for track in deck_order[::-1]:
+        for track in deck_order:
             self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
 
 
