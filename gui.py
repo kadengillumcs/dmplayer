@@ -27,6 +27,7 @@ class DMPlayerApp(tk.Tk):
 
         self.load_sample_tracks()
 
+        self.is_sorted = False
         self.on_deck_window = None
 
         self.create_widgets()
@@ -126,9 +127,12 @@ class DMPlayerApp(tk.Tk):
         
         self.user_track_history.add_current_track(track)
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
-        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        if self.is_sorted:
+            self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        else:
+            self.update_library()
 
-        if self.on_deck_window:
+        if self.on_deck_window and self.on_deck_window.winfo_exists():
             self.on_deck_window.update_deck()
 
     def remove_track(self):
@@ -154,6 +158,7 @@ class DMPlayerApp(tk.Tk):
         Sorts the tracks in the library.
         """
         self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        self.is_sorted = True
 
     def audio_back(self):
         """
