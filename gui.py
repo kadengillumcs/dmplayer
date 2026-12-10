@@ -129,6 +129,10 @@ class DMPlayerApp(tk.Tk):
         else:
             self.update_library()
 
+    def update_deck_helper(self):
+        if self.on_deck_window and self.on_deck_window.winfo_exists():
+            self.on_deck_window.update_deck()
+
     def play_next(self):
         """
         Update the now playing label to None if the deck is empty
@@ -142,8 +146,7 @@ class DMPlayerApp(tk.Tk):
         self.user_track_history.add_current_track(track)
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
         self.update_library_helper()
-        if self.on_deck_window and self.on_deck_window.winfo_exists():
-            self.on_deck_window.update_deck()
+        self.update_deck_helper()
 
     def remove_track(self):
         """
@@ -200,6 +203,8 @@ class DMPlayerApp(tk.Tk):
 
         track_to_add = self.inserted_tracks[track_selection[0]]
         self.user_deck.add_to_deck(track_to_add)
+
+        self.update_deck_helper()
 
     def show_on_deck(self):
         """
@@ -315,8 +320,8 @@ class OnDeckWindow(tk.Toplevel):
 
     def create_widgets(self):
         """
-        Create the OnDeck frame for the application. Populates its listbox with the users
-        deck reversed to match the order the priority queue will play.
+        Create the OnDeck frame for the application. Populates its listbox with a copy of the users deck sorted by play count to match what will be playing next.
+        Deck is updated after a track is added to deck or played.
         """
         self.on_deck_frame = tk.Frame(self, bg="#619682")
         self.on_deck_listbox = tk.Listbox(self.on_deck_frame)
