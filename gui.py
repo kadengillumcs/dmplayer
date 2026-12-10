@@ -128,9 +128,15 @@ class DMPlayerApp(tk.Tk):
 
     def remove_track(self):
         """
-        Removes the selected track from the library.
+        Removes the selected track from the library and updates the library.
         """
-        pass
+        track_selection = self.library_listbox.curselection()
+        if track_selection:
+            index = track_selection[0]
+            value = self.inserted_tracks[index]
+
+            self.user_library.remove_track(value.track_id)
+            self.update_library()
 
     def add_track(self):
         """
@@ -199,6 +205,9 @@ class AddTrackWindow(tk.Toplevel):
         self.create_widgets()
 
     def create_widgets(self):
+        """
+        Create Artist, Title, and duration label and entry box with the submit button.
+        """
         # Artist, Title, and Duration labels and text boxes
         artist_label = tk.Label(self, text="Track Artist:")
         self.artist_entry = tk.Entry(self, width=25)
@@ -224,6 +233,12 @@ class AddTrackWindow(tk.Toplevel):
         submit_btn.grid(row=3, column=0, padx=10, pady=10)
 
     def submit_track(self):
+        """
+        Get inputted tracks Artist, Title, and Duration.
+        Validates inputs and shows an error if artist, title, or duration entries are empty,
+        or if duration entry is not an integer.
+        Adds inputted track to library and updates library.
+        """
         artist = self.artist_entry.get().strip()
         title = self.title_entry.get().strip()
 
