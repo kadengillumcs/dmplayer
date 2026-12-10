@@ -189,10 +189,51 @@ class AddTrackWindow(tk.Toplevel):
         """
         Initialize add track gui window.
         """
-        super().__init__(parent)
+        self.parent = parent
+        super().__init__(self.parent)
 
         self.title("Add Track")
         self.geometry("400x200")
+
+        self.create_widgets()
+
+    def create_widgets(self):
+        # Artist, Title, and Duration labels and text boxes
+        artist_label = tk.Label(self, text="Track Artist:")
+        self.artist_entry = tk.Entry(self, width=25)
+
+        artist_label.grid(row=0, column=0, padx=10, pady=10)
+        self.artist_entry.grid(row=0, column=1, padx=10, pady=10)
+
+        title_label = tk.Label(self, text="Track Title:")
+        self.title_entry = tk.Entry(self, width=25)
+
+        title_label.grid(row=1, column=0, padx=10, pady=10)
+        self.title_entry.grid(row=1, column=1, padx=10, pady=10)
+
+        duration_label = tk.Label(self, text="Track Duration (in seconds):")
+        self.duration_entry = tk.Entry(self, width=15)
+
+        duration_label.grid(row=2, column=0, padx=10, pady=10)
+        self.duration_entry.grid(row=2, column=1, padx=10, pady=10)
+
+        # Submit button
+        submit_btn = tk.Button(self, text="Submit", command=self.submit_track)
+
+        submit_btn.grid(row=3, column=0, padx=10, pady=10)
+
+
+
+    def submit_track(self):
+        artist = self.artist_entry.get()
+        title = self.title_entry.get()
+        duration = self.duration_entry.get()
+
+        new_track = Track(artist, title, int(duration))
+
+        self.parent.user_library.add_track(new_track)
+        self.parent.update_library()
+
 
 ### WINDOW TO DISPLAY TRACKS ON DECK###
 class OnDeckWindow(tk.Toplevel):
