@@ -144,3 +144,35 @@ def test_play_next_multiple_tracks():
     assert playing is jackie_down_the_line
     assert deck.heap[0] is cobra
     assert len(deck.heap) == 3
+
+
+def test_duplicate_tracks():
+    cobra = Track("Geese", "Cobra", 181, track_id=9, play_count=18)
+    selfless = Track("The Strokes", "Selfless", 218, track_id=3, play_count=8)
+
+    deck = OnDeck()
+
+    deck.add_to_deck(selfless)
+    deck.add_to_deck(cobra)
+    deck.add_to_deck(selfless)
+
+    first_played = deck.play_next()
+    sec_played = deck.play_next()
+    third_played = deck.play_next()
+
+    assert first_played is cobra
+    assert sec_played is selfless
+    assert third_played is selfless
+
+
+def test_play_count_increments():
+    cobra = Track("Geese", "Cobra", 181, track_id=9, play_count=18)
+
+    deck = OnDeck()
+    
+    deck.add_to_deck(cobra)
+
+    playing = deck.play_next()
+
+    assert playing is cobra
+    assert cobra.play_count == 19

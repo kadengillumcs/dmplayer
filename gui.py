@@ -123,6 +123,7 @@ class DMPlayerApp(tk.Tk):
         
         self.user_track_history.add_current_track(track)
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
+        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
 
     def remove_track(self):
         """

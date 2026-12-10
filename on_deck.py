@@ -62,6 +62,7 @@ class OnDeck:
 
         track_to_play = self.heap[0]
         last_track = self.heap.pop()
+        track_to_play.play_count += 1
         if not self.is_empty():
             self.heap[0] = last_track
             self.percolate_down()
