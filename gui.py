@@ -102,6 +102,10 @@ class DMPlayerApp(tk.Tk):
         self.update_library()
 
     def update_library(self, sorted_library=None):
+        """
+        Clears the library listbox and current inserted tracks to replace it with the most update versions,
+        checking to see if it is sorted or not.
+        """
         self.library_listbox.delete(0, tk.END)
         self.inserted_tracks.clear()
 
@@ -116,6 +120,10 @@ class DMPlayerApp(tk.Tk):
                 self.inserted_tracks.append(track)
 
     def update_library_helper(self):
+        """
+        If the library is sorted the library will be updated and show it sorted,
+        otherwise it'll just show the current library unsorted.
+        """
         if self.is_sorted:
             self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
         else:
@@ -320,6 +328,9 @@ class OnDeckWindow(tk.Toplevel):
         self.update_deck()
 
     def update_deck(self):
+        """
+        Clears the On Deck listbox to replace it with the most update versions in the order the tracks will play.
+        """
         self.on_deck_listbox.delete(0, tk.END)
 
         self.deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
