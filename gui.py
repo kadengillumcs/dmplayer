@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 
 from history import TrackHistory
 from library import Library
@@ -222,14 +223,31 @@ class AddTrackWindow(tk.Toplevel):
 
         submit_btn.grid(row=3, column=0, padx=10, pady=10)
 
-
-
     def submit_track(self):
-        artist = self.artist_entry.get()
-        title = self.title_entry.get()
-        duration = self.duration_entry.get()
+        artist = self.artist_entry.get().strip()
+        title = self.title_entry.get().strip()
 
-        new_track = Track(artist, title, int(duration))
+        if not artist:
+            messagebox.showerror("Invalid Input", "Enter tracks Artist")
+            return
+        elif not title:
+            messagebox.showerror("Invalid Input", "Enter tracks Title")
+            return
+
+        try:
+            duration = int(self.duration_entry.get())
+
+        except ValueError:
+            messagebox.showerror("Invalid Input", "Enter tracks Duration in seconds (e.g. 120)")
+            return
+
+        new_track = Track(artist, title, duration)
+        cur_library = self.parent.user_library.get_all_tracks()
+
+        for track in cur_library:
+            if new_track.artist == track.artist and new_track.title == track.title:
+                messagebox.showerror("Invalid Input", f"{new_track.title} by {new_track.artist} already added to library.")
+                return
 
         self.parent.user_library.add_track(new_track)
         self.parent.update_library()
