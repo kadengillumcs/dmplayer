@@ -40,7 +40,7 @@ class DMPlayerApp(tk.Tk):
         selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
         pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
         jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=4, play_count=48)
-        test_track = Track("artist", "title", 11, track_id=5, play_count=15)
+        test_track = Track("Artist", "Title", 11, track_id=5, play_count=15)
 
         self.user_library.add_track(cobra)
         self.user_library.add_track(selfless)
@@ -128,7 +128,6 @@ class DMPlayerApp(tk.Tk):
             self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
         else:
             self.update_library()
-
 
     def play_next(self):
         """
