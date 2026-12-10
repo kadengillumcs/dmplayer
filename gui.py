@@ -297,13 +297,18 @@ class OnDeckWindow(tk.Toplevel):
         self.on_deck_frame.pack(fill="both", expand=True)
         self.on_deck_listbox.pack(fill="both", expand=True)
 
-        deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
+        self.update_deck()
 
-        if not deck_order:
+    def update_deck(self):
+        self.on_deck_listbox.delete(0, tk.END)
+
+        self.deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
+
+        if not self.deck_order:
             self.on_deck_listbox.insert(tk.END, "Deck is empty. Add a track to start listening.")
             return
 
-        for track in deck_order:
+        for track in self.deck_order:
             self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
 
 
