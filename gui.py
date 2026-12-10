@@ -115,6 +115,13 @@ class DMPlayerApp(tk.Tk):
                 self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
                 self.inserted_tracks.append(track)
 
+    def update_library_helper(self):
+        if self.is_sorted:
+            self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        else:
+            self.update_library()
+
+
     def play_next(self):
         """
         Update the now playing label to None if the deck is empty
@@ -127,11 +134,7 @@ class DMPlayerApp(tk.Tk):
         
         self.user_track_history.add_current_track(track)
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
-        if self.is_sorted:
-            self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
-        else:
-            self.update_library()
-
+        self.update_library_helper()
         if self.on_deck_window and self.on_deck_window.winfo_exists():
             self.on_deck_window.update_deck()
 
@@ -145,7 +148,7 @@ class DMPlayerApp(tk.Tk):
             value = self.inserted_tracks[index]
 
             self.user_library.remove_track(value.track_id)
-            self.update_library()
+            self.update_library_helper()
 
     def add_track(self):
         """
@@ -249,8 +252,8 @@ class AddTrackWindow(tk.Toplevel):
         or if duration entry is not an integer.
         Adds inputted track to library and updates library.
         """
-        artist = self.artist_entry.get().strip()
-        title = self.title_entry.get().strip()
+        artist = self.artist_entry.get().strip().title()
+        title = self.title_entry.get().strip().title()
 
         if not artist:
             messagebox.showerror("Invalid Input", "Enter tracks Artist")
@@ -270,12 +273,12 @@ class AddTrackWindow(tk.Toplevel):
         cur_library = self.parent.user_library.get_all_tracks()
 
         for track in cur_library:
-            if new_track.artist == track.artist and new_track.title == track.title:
+            if new_track.artist.lower() == track.artist.lower() and new_track.title.lower() == track.title.lower():
                 messagebox.showerror("Invalid Input", f"{new_track.title} by {new_track.artist} already added to library.")
                 return
 
         self.parent.user_library.add_track(new_track)
-        self.parent.update_library()
+        self.parent.update_library_helper()
 
 
 ### WINDOW TO DISPLAY TRACKS ON DECK###
