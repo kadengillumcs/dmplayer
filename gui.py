@@ -264,6 +264,9 @@ class AddTrackWindow(tk.Toplevel):
 
         try:
             duration = int(self.duration_entry.get())
+            if duration <= 0:
+                messagebox.showerror("Invalid Input", "Enter tracks Duration in seconds (e.g. 120)")
+                return
 
         except ValueError:
             messagebox.showerror("Invalid Input", "Enter tracks Duration in seconds (e.g. 120)")
@@ -276,6 +279,10 @@ class AddTrackWindow(tk.Toplevel):
             if new_track.artist.lower() == track.artist.lower() and new_track.title.lower() == track.title.lower():
                 messagebox.showerror("Invalid Input", f"{new_track.title} by {new_track.artist} already added to library.")
                 return
+
+        self.title_entry.delete(0, tk.END)
+        self.artist_entry.delete(0, tk.END)
+        self.duration_entry.delete(0, tk.END)
 
         self.parent.user_library.add_track(new_track)
         self.parent.update_library_helper()
