@@ -27,6 +27,8 @@ class DMPlayerApp(tk.Tk):
 
         self.load_sample_tracks()
 
+        self.on_deck_window = None
+
         self.create_widgets()
 
     def load_sample_tracks(self):
@@ -126,6 +128,9 @@ class DMPlayerApp(tk.Tk):
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
         self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
 
+        if self.on_deck_window:
+            self.on_deck_window.update_deck()
+
     def remove_track(self):
         """
         Removes the selected track from the library and updates the library.
@@ -185,7 +190,7 @@ class DMPlayerApp(tk.Tk):
         """
         Opens the OnDeckWindow to display the tracks currently on deck for playback.
         """
-        OnDeckWindow(self, self.user_deck)
+        self.on_deck_window = OnDeckWindow(self, self.user_deck)
 
 ### WINDOW TO ADD A TRACK TO THE DECK ###
 class AddTrackWindow(tk.Toplevel):
