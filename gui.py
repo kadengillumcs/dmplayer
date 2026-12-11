@@ -130,6 +130,10 @@ class DMPlayerApp(tk.Tk):
             self.update_library()
 
     def update_deck_helper(self):
+        """
+        If the On Deck window is not None and is currently open,
+        the deck will update live as each Track is played.
+        """
         if self.on_deck_window and self.on_deck_window.winfo_exists():
             self.on_deck_window.update_deck()
 
