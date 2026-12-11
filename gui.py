@@ -39,8 +39,8 @@ class DMPlayerApp(tk.Tk):
         cobra = Track("Geese", "Cobra", 181, track_id=1, play_count=25)
         selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
         pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
-        jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=4, play_count=48)
-        test_track = Track("Artist", "Title", 11, track_id=5, play_count=15)
+        jackie_down_the_line = Track("Fontaines D.C.", "Jackie Down The Line", 240, track_id=4, play_count=48)
+        test_track = Track("Fontaines D.C.", "Roman Holiday", 269, track_id=5, play_count=15)
 
         self.user_library.add_track(cobra)
         self.user_library.add_track(selfless)
