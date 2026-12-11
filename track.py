@@ -17,7 +17,7 @@ class Track:
                 ):
         """
         ID makes sure each track is unique and is optional because
-        Library asigns the ID. Date added and play count are optional
+        Library assigns the ID. Date added and play count are optional
         because if they are not passed in it means they are new additions.
         If data is passed in for date added and play count that
         means they have been loaded from saved data. Loaded tracks pass

@@ -320,7 +320,8 @@ class OnDeckWindow(tk.Toplevel):
 
     def create_widgets(self):
         """
-        Create the OnDeck frame for the application. Populates its listbox with a copy of the users deck sorted by play count to match what will be playing next.
+        Create the OnDeck frame for the application. Populates its listbox with a copy
+        of the users deck sorted by play count to match what will be playing next.
         Deck is updated after a track is added to deck or played.
         """
         self.on_deck_frame = tk.Frame(self, bg="#619682")
