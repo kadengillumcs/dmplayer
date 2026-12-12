@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 
 from history import TrackHistory
 from library import Library
@@ -26,6 +27,9 @@ class DMPlayerApp(tk.Tk):
 
         self.load_sample_tracks()
 
+        self.is_sorted = False
+        self.on_deck_window = None
+
         self.create_widgets()
 
     def load_sample_tracks(self):
@@ -35,8 +39,8 @@ class DMPlayerApp(tk.Tk):
         cobra = Track("Geese", "Cobra", 181, track_id=1, play_count=25)
         selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
         pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
-        jackie_down_the_line = Track("Fontaines DC", "Jackie Down The Line", 240, track_id=4, play_count=48)
-        test_track = Track("artist", "title", 11, track_id=5, play_count=15)
+        jackie_down_the_line = Track("Fontaines D.C.", "Jackie Down The Line", 240, track_id=4, play_count=48)
+        test_track = Track("Fontaines D.C.", "Roman Holiday", 269, track_id=5, play_count=15)
 
         self.user_library.add_track(cobra)
         self.user_library.add_track(selfless)
@@ -98,6 +102,10 @@ class DMPlayerApp(tk.Tk):
         self.update_library()
 
     def update_library(self, sorted_library=None):
+        """
+        Clears the library listbox and current inserted tracks to replace it with the most update versions,
+        checking to see if it is sorted or not.
+        """
         self.library_listbox.delete(0, tk.END)
         self.inserted_tracks.clear()
 
@@ -111,6 +119,24 @@ class DMPlayerApp(tk.Tk):
                 self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
                 self.inserted_tracks.append(track)
 
+    def update_library_helper(self):
+        """
+        If the library is sorted the library will be updated and show it sorted,
+        otherwise it'll just show the current library unsorted.
+        """
+        if self.is_sorted:
+            self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        else:
+            self.update_library()
+
+    def update_deck_helper(self):
+        """
+        If the On Deck window is not None and is currently open,
+        the deck will update live as each Track is played.
+        """
+        if self.on_deck_window and self.on_deck_window.winfo_exists():
+            self.on_deck_window.update_deck()
+
     def play_next(self):
         """
         Update the now playing label to None if the deck is empty
@@ -123,12 +149,20 @@ class DMPlayerApp(tk.Tk):
         
         self.user_track_history.add_current_track(track)
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
+        self.update_library_helper()
+        self.update_deck_helper()
 
     def remove_track(self):
         """
-        Removes the selected track from the library.
+        Removes the selected track from the library and updates the library.
         """
-        pass
+        track_selection = self.library_listbox.curselection()
+        if track_selection:
+            index = track_selection[0]
+            value = self.inserted_tracks[index]
+
+            self.user_library.remove_track(value.track_id)
+            self.update_library_helper()
 
     def add_track(self):
         """
@@ -141,6 +175,7 @@ class DMPlayerApp(tk.Tk):
         Sorts the tracks in the library.
         """
         self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        self.is_sorted = True
 
     def audio_back(self):
         """
@@ -173,11 +208,13 @@ class DMPlayerApp(tk.Tk):
         track_to_add = self.inserted_tracks[track_selection[0]]
         self.user_deck.add_to_deck(track_to_add)
 
+        self.update_deck_helper()
+
     def show_on_deck(self):
         """
         Opens the OnDeckWindow to display the tracks currently on deck for playback.
         """
-        OnDeckWindow(self, self.user_deck)
+        self.on_deck_window = OnDeckWindow(self, self.user_deck)
 
 ### WINDOW TO ADD A TRACK TO THE DECK ###
 class AddTrackWindow(tk.Toplevel):
@@ -188,10 +225,84 @@ class AddTrackWindow(tk.Toplevel):
         """
         Initialize add track gui window.
         """
-        super().__init__(parent)
+        self.parent = parent
+        super().__init__(self.parent)
 
         self.title("Add Track")
         self.geometry("400x200")
+
+        self.create_widgets()
+
+    def create_widgets(self):
+        """
+        Create Artist, Title, and duration label and entry box with the submit button.
+        """
+        # Artist, Title, and Duration labels and text boxes
+        artist_label = tk.Label(self, text="Track Artist:")
+        self.artist_entry = tk.Entry(self, width=25)
+
+        artist_label.grid(row=0, column=0, padx=10, pady=10)
+        self.artist_entry.grid(row=0, column=1, padx=10, pady=10)
+
+        title_label = tk.Label(self, text="Track Title:")
+        self.title_entry = tk.Entry(self, width=25)
+
+        title_label.grid(row=1, column=0, padx=10, pady=10)
+        self.title_entry.grid(row=1, column=1, padx=10, pady=10)
+
+        duration_label = tk.Label(self, text="Track Duration (in seconds):")
+        self.duration_entry = tk.Entry(self, width=15)
+
+        duration_label.grid(row=2, column=0, padx=10, pady=10)
+        self.duration_entry.grid(row=2, column=1, padx=10, pady=10)
+
+        # Submit button
+        submit_btn = tk.Button(self, text="Submit", command=self.submit_track)
+
+        submit_btn.grid(row=3, column=0, padx=10, pady=10)
+
+    def submit_track(self):
+        """
+        Get inputted tracks Artist, Title, and Duration.
+        Validates inputs and shows an error if artist, title, or duration entries are empty,
+        or if duration entry is not an integer.
+        Adds inputted track to library and updates library.
+        """
+        artist = self.artist_entry.get().strip().title()
+        title = self.title_entry.get().strip().title()
+
+        if not artist:
+            messagebox.showerror("Invalid Input", "Enter tracks Artist")
+            return
+        elif not title:
+            messagebox.showerror("Invalid Input", "Enter tracks Title")
+            return
+
+        try:
+            duration = int(self.duration_entry.get())
+            if duration <= 0:
+                messagebox.showerror("Invalid Input", "Enter tracks Duration in seconds (e.g. 120)")
+                return
+
+        except ValueError:
+            messagebox.showerror("Invalid Input", "Enter tracks Duration in seconds (e.g. 120)")
+            return
+
+        new_track = Track(artist, title, duration)
+        cur_library = self.parent.user_library.get_all_tracks()
+
+        for track in cur_library:
+            if new_track.artist.lower() == track.artist.lower() and new_track.title.lower() == track.title.lower():
+                messagebox.showerror("Invalid Input", f"{new_track.title} by {new_track.artist} already added to library.")
+                return
+
+        self.title_entry.delete(0, tk.END)
+        self.artist_entry.delete(0, tk.END)
+        self.duration_entry.delete(0, tk.END)
+
+        self.parent.user_library.add_track(new_track)
+        self.parent.update_library_helper()
+
 
 ### WINDOW TO DISPLAY TRACKS ON DECK###
 class OnDeckWindow(tk.Toplevel):
@@ -213,8 +324,9 @@ class OnDeckWindow(tk.Toplevel):
 
     def create_widgets(self):
         """
-        Create the OnDeck frame for the application. Populates its listbox with the users
-        deck reversed to match the order the priority queue will play.
+        Create the OnDeck frame for the application. Populates its listbox with a copy
+        of the users deck sorted by play count to match what will be playing next.
+        Deck is updated after a track is added to deck or played.
         """
         self.on_deck_frame = tk.Frame(self, bg="#619682")
         self.on_deck_listbox = tk.Listbox(self.on_deck_frame)
@@ -222,13 +334,21 @@ class OnDeckWindow(tk.Toplevel):
         self.on_deck_frame.pack(fill="both", expand=True)
         self.on_deck_listbox.pack(fill="both", expand=True)
 
-        deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
+        self.update_deck()
 
-        if not deck_order:
+    def update_deck(self):
+        """
+        Clears the On Deck listbox to replace it with the most update versions in the order the tracks will play.
+        """
+        self.on_deck_listbox.delete(0, tk.END)
+
+        self.deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
+
+        if not self.deck_order:
             self.on_deck_listbox.insert(tk.END, "Deck is empty. Add a track to start listening.")
             return
 
-        for track in deck_order:
+        for track in self.deck_order:
             self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
 
 
