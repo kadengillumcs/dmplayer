@@ -1,4 +1,7 @@
 class Node:
+    """
+    A node in the doubly linked list representing a track.
+    """
     def __init__(self, track):
         """
         Initializes a Node with a track and pointers to the next and previous nodes.
@@ -8,6 +11,10 @@ class Node:
         self.prev = None
 
 class TrackHistory:
+    """
+    The doubly linked list which keeps a reference
+    of the current Track and and its head and tail
+    """
     def __init__(self):
         """
         Initializes an empty TrackHistory with head, tail, and current pointers, and a size counter.

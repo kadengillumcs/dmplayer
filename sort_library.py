@@ -1,6 +1,7 @@
 def merge_sort(tracks, key):
     """
-    Sorts a list of Track objects based on a specified key using the merge sort algorithm.
+    Sorts a list of Track objects based on a
+    specified key using the merge sort algorithm.
     """
     if len(tracks) <= 1:
         return tracks
@@ -13,7 +14,8 @@ def merge_sort(tracks, key):
 
 def merge(left, right, key):
     """
-    Merges two sorted lists of Track objects into a single sorted list based on a specified key.
+    Merges two sorted lists of Track objects into a
+    single sorted list based on a specified key.
     """
     sorted_tracks = []
     i = j = 0
