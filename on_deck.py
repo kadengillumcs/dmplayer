@@ -23,15 +23,22 @@ class OnDeck:
         track_index = len(self.heap) - 1
         track_parent_index = (track_index - 1) // 2
 
-        while track_index != 0 and has_higher_priority(self.heap[track_index], self.heap[track_parent_index]):
-            self.heap[track_parent_index], self.heap[track_index] = self.heap[track_index], self.heap[track_parent_index]
-
+        while (
+            track_index != 0
+            and has_higher_priority(
+                self.heap[track_index], self.heap[track_parent_index]
+            )
+        ):
+            self.heap[track_parent_index], self.heap[track_index] = (
+                self.heap[track_index], self.heap[track_parent_index]
+            )
             track_index = track_parent_index
             track_parent_index = (track_index - 1) // 2
 
     def percolate_down(self):
         """
-        Swaps the root with its child with the highest priority until the heap order is valid.
+        Swaps the root with its child with the highest
+        priority until the heap order is valid.
         """
         cur_index = 0
         left_index = (2 * cur_index) + 1
@@ -40,13 +47,20 @@ class OnDeck:
         while left_index < len(self.heap):
             high_priority_index = left_index
 
-            if right_index < len(self.heap) and has_higher_priority(self.heap[right_index], self.heap[high_priority_index]): # Check if right child exists in heap.
+            if (
+                right_index < len(self.heap)
+                and has_higher_priority(
+                    self.heap[right_index], self.heap[high_priority_index]
+                )
+            ): # Check if right child exists in heap.
                 high_priority_index = right_index
 
             if has_higher_priority(self.heap[cur_index], self.heap[high_priority_index]):
                 break
 
-            self.heap[cur_index], self.heap[high_priority_index] = self.heap[high_priority_index], self.heap[cur_index]
+            self.heap[cur_index], self.heap[high_priority_index] = (
+                self.heap[high_priority_index], self.heap[cur_index]
+            )
             cur_index = high_priority_index
             left_index = (2 * cur_index) + 1
             right_index = (2 * cur_index) + 2
@@ -72,9 +86,11 @@ class OnDeck:
 
 def has_higher_priority(track1, track2):
     """
-    Helps the max heap priority queue find if track1 has higher priority than track2 based on their play counts.
+    Helps the max heap priority queue find if track1 has higher
+    priority than track2 based on their play counts.
     Returns True if track1 has higher priority, False otherwise.
-    If both tracks have the same play count, the function will compare the tracks IDs as a tiebreaker,
+    If both tracks have the same play count,
+    the function will compare the tracks IDs as a tiebreaker,
     returning True if track1's ID is less than track2's ID, False otherwise.
     """
     if track1.play_count > track2.play_count:

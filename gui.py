@@ -39,7 +39,13 @@ class DMPlayerApp(tk.Tk):
         cobra = Track("Geese", "Cobra", 181, track_id=1, play_count=25)
         selfless = Track("The Strokes", "Selfless", 218, track_id=2, play_count=22)
         pardon_me = Track("Incubus", "Pardon Me", 221, track_id=3, play_count=15)
-        jackie_down_the_line = Track("Fontaines D.C.", "Jackie Down The Line", 240, track_id=4, play_count=48)
+        jackie_down_the_line = Track(
+            "Fontaines D.C.",
+            "Jackie Down The Line",
+            240,
+            track_id=4,
+            play_count=48
+            )
         test_track = Track("Fontaines D.C.", "Roman Holiday", 269, track_id=5, play_count=15)
 
         self.user_library.add_track(cobra)
@@ -97,26 +103,33 @@ class DMPlayerApp(tk.Tk):
         self.library_frame.pack(fill="both", expand=True)
         self.library_listbox.pack(fill="both", expand=True)
 
-        self.inserted_tracks = [] # keep track of track so indexes can easily be found
+        # keep track of track so indexes can easily be found
+        self.inserted_tracks = []
 
         self.update_library()
 
     def update_library(self, sorted_library=None):
         """
-        Clears the library listbox and current inserted tracks to replace it with the most update versions,
-        checking to see if it is sorted or not.
+        Clears the library listbox and current inserted tracks to replace it
+        with the most update versions, checking to see if it is sorted or not.
         """
         self.library_listbox.delete(0, tk.END)
         self.inserted_tracks.clear()
 
         if sorted_library is None:
             for track in self.user_library.get_all_tracks():
-                self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+                self.library_listbox.insert(
+                    tk.END,
+                    f"{track.title} - {track.artist} || {track.play_count} plays"
+                )
                 self.inserted_tracks.append(track)
 
         else:
             for track in sorted_library:
-                self.library_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+                self.library_listbox.insert(
+                    tk.END,
+                    f"{track.title} - {track.artist} || {track.play_count} plays"
+                )
                 self.inserted_tracks.append(track)
 
     def update_library_helper(self):
@@ -125,7 +138,10 @@ class DMPlayerApp(tk.Tk):
         otherwise it'll just show the current library unsorted.
         """
         if self.is_sorted:
-            self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+            self.update_library(merge_sort(
+                    self.user_library.get_all_tracks(),
+                    key=lambda track: (-track.play_count, track.track_id)
+                ))
         else:
             self.update_library()
 
@@ -146,7 +162,7 @@ class DMPlayerApp(tk.Tk):
         if track is None:
             self.now_playing_label.config(text="Deck is empty.")
             return
-        
+
         self.user_track_history.add_current_track(track)
         self.now_playing_label.config(text=f"Now Playing: {track.title}")
         self.update_library_helper()
@@ -174,7 +190,10 @@ class DMPlayerApp(tk.Tk):
         """
         Sorts the tracks in the library.
         """
-        self.update_library(merge_sort(self.user_library.get_all_tracks(), key=lambda track: (-track.play_count, track.track_id)))
+        self.update_library(merge_sort(
+                self.user_library.get_all_tracks(),
+                key=lambda track: (-track.play_count, track.track_id)
+            ))
         self.is_sorted = True
 
     def audio_back(self):
@@ -274,7 +293,8 @@ class AddTrackWindow(tk.Toplevel):
         if not artist:
             messagebox.showerror("Invalid Input", "Enter tracks Artist")
             return
-        elif not title:
+        
+        if not title:
             messagebox.showerror("Invalid Input", "Enter tracks Title")
             return
 
@@ -292,8 +312,14 @@ class AddTrackWindow(tk.Toplevel):
         cur_library = self.parent.user_library.get_all_tracks()
 
         for track in cur_library:
-            if new_track.artist.lower() == track.artist.lower() and new_track.title.lower() == track.title.lower():
-                messagebox.showerror("Invalid Input", f"{new_track.title} by {new_track.artist} already added to library.")
+            if (
+                new_track.artist.lower() == track.artist.lower()
+                and new_track.title.lower() == track.title.lower()
+            ):
+                messagebox.showerror(
+                    "Invalid Input",
+                    f"{new_track.title} by {new_track.artist} already added to library."
+                )
                 return
 
         self.title_entry.delete(0, tk.END)
@@ -330,7 +356,7 @@ class OnDeckWindow(tk.Toplevel):
         """
         self.on_deck_frame = tk.Frame(self, bg="#619682")
         self.on_deck_listbox = tk.Listbox(self.on_deck_frame)
-        
+
         self.on_deck_frame.pack(fill="both", expand=True)
         self.on_deck_listbox.pack(fill="both", expand=True)
 
@@ -338,18 +364,25 @@ class OnDeckWindow(tk.Toplevel):
 
     def update_deck(self):
         """
-        Clears the On Deck listbox to replace it with the most update versions in the order the tracks will play.
+        Clears the On Deck listbox to replace it with the most
+        update versions in the order the tracks will play.
         """
         self.on_deck_listbox.delete(0, tk.END)
 
-        self.deck_order = merge_sort(self.user_deck.heap, key=lambda track: (-track.play_count, track.track_id))
+        self.deck_order = merge_sort(
+            self.user_deck.heap,
+            key=lambda track: (-track.play_count, track.track_id)
+        )
 
         if not self.deck_order:
             self.on_deck_listbox.insert(tk.END, "Deck is empty. Add a track to start listening.")
             return
 
         for track in self.deck_order:
-            self.on_deck_listbox.insert(tk.END, f"{track.title} - {track.artist} || {track.play_count} plays")
+            self.on_deck_listbox.insert(
+                tk.END,
+                f"{track.title} - {track.artist} || {track.play_count} plays"
+            )
 
 
 if __name__ == "__main__":
